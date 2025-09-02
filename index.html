@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Мое VK приложение</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #5181b8 0%, #3a6ea5 100%);
+            color: white;
+            text-align: center;
+            padding: 50px 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        button {
+            background: #ff5c5c;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 18px;
+            cursor: pointer;
+            margin: 10px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #ff7c7c;
+        }
+        img {
+            border-radius: 50%;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎉 Мое первое приложение!</h1>
+        <p>Привет! Это работает через GitHub!</p>
+        
+        <div id="user-info">Загрузка...</div>
+        
+        <button onclick="showNotification()">Уведомление</button>
+        <button onclick="getUserInfo()">Обновить профиль</button>
+        <button onclick="openVK()">Открыть VK</button>
+    </div>
+
+    <script>
+        // Инициализация VK Bridge
+        if (typeof vkBridge !== 'undefined') {
+            vkBridge.send('VKWebAppInit');
+        }
+
+        // Показ уведомления
+        function showNotification() {
+            if (typeof vkBridge !== 'undefined') {
+                vkBridge.send('VKWebAppShowSnackbar', {
+                    text: '🎊 Отлично! Приложение работает через GitHub!'
+                });
+            } else {
+                alert('Привет! Откройте через VK для полного функционала');
+            }
+        }
+
+        // Получение информации о пользователе
+        function getUserInfo() {
+            if (typeof vkBridge !== 'undefined') {
+                vkBridge.send('VKWebAppGetUserInfo')
+                    .then(data => {
+                        document.getElementById('user-info').innerHTML = `
+                            <div style="margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.2); border-radius: 10px;">
+                                <img src="${data.photo_200}" width="100" style="border-radius: 50%; margin-bottom: 10px;">
+                                <h3>${data.first_name} ${data.last_name}</h3>
+                                <p>ID: ${data.id}</p>
+                            </div>
+                        `;
+                    })
+                    .catch(error => {
+                        document.getElementById('user-info').innerHTML = `
+                            <div style="color: #ff6b6b; margin-top: 20px;">
+                                <p>Ошибка загрузки данных</p>
+                                <p>Откройте через VK</p>
+                            </div>
+                        `;
+                    });
+            } else {
+                document.getElementById('user-info').innerHTML = `
+                    <div style="color: #ff6b6b; margin-top: 20px;">
+                        <p>Откройте приложение через VK для доступа к данным</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Открытие VK
+        function openVK() {
+            if (typeof vkBridge !== 'undefined') {
+                vkBridge.send('VKWebAppOpenURL', {
+                    url: 'https://vk.com'
+                });
+            } else {
+                window.open('https://vk.com', '_blank');
+            }
+        }
+
+        // Автоматически загружаем данные при запуске
+        document.addEventListener('DOMContentLoaded', function() {
+            getUserInfo();
+        });
+    </script>
+</body>
+</html>
